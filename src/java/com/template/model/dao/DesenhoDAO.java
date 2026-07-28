@@ -1,10 +1,13 @@
-package com.template;
+package com.template.model.dao;
+
+import com.template.model.Conexao;
+import com.template.model.dto.DesenhoDTO;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 import java.util.logging.Level;
-import java.util.logging.*;
+import static com.template.util.DialogUtil.*;
 
 import static java.util.logging.Logger.getLogger;
 
@@ -31,7 +34,8 @@ public class DesenhoDAO {
             }
 
         } catch (SQLException erro) {
-            logger.log(Level.SEVERE, "Erro ao listar desenho",erro);
+            logger.log(Level.SEVERE, "Erro ao listar desenhos",erro);
+            showError("Erro ao listar desenhos");
         }
         return ListaDesenhos;
     }
@@ -52,6 +56,7 @@ public class DesenhoDAO {
 
         } catch (SQLException erro) {
             logger.log(Level.SEVERE, "Erro ao cadastrar desenho",erro);
+            showError("Erro ao cadastrar desenho");
         }
     }
 
@@ -71,6 +76,7 @@ public class DesenhoDAO {
 
         } catch (SQLException erro) {
             logger.log(Level.SEVERE, "Erro ao atualizar desenho",erro);
+            showError("Erro ao atualizar desenho");
         }
     }
 
@@ -85,6 +91,7 @@ public class DesenhoDAO {
 
         } catch (SQLException erro) {
             logger.log(Level.SEVERE, "Erro ao deletar desenho",erro);
+            showError("Erro ao deletar desenho");
         }
     }
 }

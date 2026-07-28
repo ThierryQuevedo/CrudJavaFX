@@ -1,15 +1,16 @@
-package com.template;
+package com.template.controller;
 
+import com.template.model.dao.DesenhoDAO;
+import com.template.model.dto.DesenhoDTO;
+import com.template.util.DialogUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.KeyCode;
+import static com.template.util.DialogUtil.*;
 
 import java.util.ArrayList;
 
@@ -98,7 +99,8 @@ public class MainController {
 
     @FXML
     private void btnSalvarAction(ActionEvent event) {
-        if (txtNome.getText().trim().isEmpty()) {
+        if (txtNome.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtAnoLancamento.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtProtagonista.getText().trim().isEmpty()) {
+            showError("Preencha todos os campos");
             return;
         }
 
@@ -127,6 +129,7 @@ public class MainController {
         objdesenhodao.cadastrarDesenho(objdesenhodto);
 
         carregarDesenhos();
+        showInfo("Desenho cadastrado!");
         btnLimparAction(null);
     }
 
@@ -145,8 +148,12 @@ public class MainController {
     @FXML
     private void btnAtualizarAction() {
         DesenhoDTO desenhodto = tblDesenho.getSelectionModel().getSelectedItem();
+        if (txtNome.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtAnoLancamento.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtProtagonista.getText().trim().isEmpty()) {
+            showError("Preencha todos os campos");
+            return;
+        }
 
-        if (desenhodto != null) {
+        if (desenhodto != null && showConfirmation("Tem certeza que quer alterar esses dados?")) {
             try {
                 desenhodto.setId(Integer.parseInt(txtId.getText()));
                 desenhodto.setNome(txtNome.getText());
@@ -161,6 +168,7 @@ public class MainController {
                 objdesenhodao.atualizarDesenho(desenhodto);
 
                 carregarDesenhos();
+
                 btnLimparAction(null);
             } catch (NumberFormatException e) {
             }
@@ -171,7 +179,7 @@ public class MainController {
     private void btnDeletarAction() {
         DesenhoDTO desenhodto = tblDesenho.getSelectionModel().getSelectedItem();
 
-        if (desenhodto != null) {
+        if (desenhodto != null && showConfirmation("Tem certeza que quer deletar?")) {
             DesenhoDAO objdesenhodao = new DesenhoDAO();
             objdesenhodao.deletarDesenho(desenhodto);
 
