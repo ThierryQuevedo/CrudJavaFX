@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.KeyCode;
 import static com.template.util.DialogUtil.*;
+import static com.template.validator.DesenhoValidator.*;
 
 import java.util.ArrayList;
 
@@ -99,23 +100,22 @@ public class MainController {
 
     @FXML
     private void btnSalvarAction(ActionEvent event) {
-        if (txtNome.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtAnoLancamento.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtProtagonista.getText().trim().isEmpty()) {
-            showError("Preencha todos os campos");
-            return;
-        }
-
         String nome = txtNome.getText();
         String protagonista = txtProtagonista.getText();
         String criador = txtCriador.getText();
+        String anoLancamentoString = txtAnoLancamento.getText();
+
+        if(!validarDesenho(nome,criador,anoLancamentoString,protagonista)){
+            return;
+        }
 
         int anoLancamento = 0;
-        if (!txtAnoLancamento.getText().trim().isEmpty()) {
-            try {
-                anoLancamento = Integer.parseInt(txtAnoLancamento.getText().trim());
-            } catch (NumberFormatException e) {
-                return;
-            }
+        try {
+            anoLancamento = Integer.parseInt(txtAnoLancamento.getText().trim());
+        } catch (NumberFormatException e) {
+            return;
         }
+
 
 
 
@@ -155,14 +155,25 @@ public class MainController {
 
         if (desenhodto != null && showConfirmation("Tem certeza que quer alterar esses dados?")) {
             try {
-                desenhodto.setId(Integer.parseInt(txtId.getText()));
-                desenhodto.setNome(txtNome.getText());
-                desenhodto.setProtagonista(txtProtagonista.getText());
-                desenhodto.setCriador(txtCriador.getText());
+                int id = Integer.parseInt(txtId.getText());
+                String nome = txtNome.getText();
+                String protagonista = txtProtagonista.getText();
+                String criador = txtCriador.getText();
+                String anoLancamentoString = txtAnoLancamento.getText();
+                int anoLancamento = 0;
 
-                if (!txtAnoLancamento.getText().trim().isEmpty()) {
-                    desenhodto.setAnoLancamento(Integer.parseInt(txtAnoLancamento.getText().trim()));
+                if(!validarDesenho(nome,criador,anoLancamentoString,protagonista)){
+                    return;
                 }
+                try {
+                    anoLancamento = Integer.parseInt(txtAnoLancamento.getText().trim());
+                } catch (NumberFormatException e) {
+                    return;
+                }
+                desenhodto.setNome(nome);
+                desenhodto.setProtagonista(protagonista);
+                desenhodto.setAnoLancamento(anoLancamento);
+                desenhodto.setCriador(criador);
 
                 DesenhoDAO objdesenhodao = new DesenhoDAO();
                 objdesenhodao.atualizarDesenho(desenhodto);
