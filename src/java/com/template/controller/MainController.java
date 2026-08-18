@@ -1,54 +1,36 @@
 package com.template.controller;
 
-import com.template.model.dao.DesenhoDAO;
 import com.template.model.dto.DesenhoDTO;
 import com.template.services.DesenhoService;
 import static com.template.services.UIservice.*;
-import com.template.util.DialogUtil;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.KeyCode;
 import static com.template.util.DialogUtil.*;
 import static com.template.validator.DesenhoValidator.*;
+import static com.template.util.FormFill.extrairDesenhoFormulario;
 
 import java.util.ArrayList;
 
 public class MainController {
-
-    @FXML
-    private Button btnDeletar;
-    @FXML
-    private Button btnAtualizar;
-    @FXML
-    private Button btnSalvar;
-    @FXML
-    private Button btnLimpar;
-    @FXML
-    private TextField txtId;
-    @FXML
-    private TextField txtNome;
-    @FXML
-    private TextField txtAnoLancamento;
-    @FXML
-    private TextField txtProtagonista;
-    @FXML
-    private TextField txtCriador;
-    @FXML
-    private TableView<DesenhoDTO> tblDesenho;
-    @FXML
-    private TableColumn<DesenhoDTO, Integer> colId;
-    @FXML
-    private TableColumn<DesenhoDTO, String> colNome;
-    @FXML
-    private TableColumn<DesenhoDTO, Integer> colAnoLancamento;
-    @FXML
-    private TableColumn<DesenhoDTO, String> colProtagonista;
-    @FXML
-    private TableColumn<DesenhoDTO, String> colCriador;
+    @FXML private Button btnDeletar;
+    @FXML private Button btnAtualizar;
+    @FXML private Button btnSalvar;
+    @FXML private Button btnLimpar;
+    @FXML private TextField txtId;
+    @FXML private TextField txtNome;
+    @FXML private TextField txtAnoLancamento;
+    @FXML private TextField txtProtagonista;
+    @FXML private TextField txtCriador;
+    @FXML private TableView<DesenhoDTO> tblDesenho;
+    @FXML private TableColumn<DesenhoDTO, Integer> colId;
+    @FXML private TableColumn<DesenhoDTO, String> colNome;
+    @FXML private TableColumn<DesenhoDTO, Integer> colAnoLancamento;
+    @FXML private TableColumn<DesenhoDTO, String> colProtagonista;
+    @FXML private TableColumn<DesenhoDTO, String> colCriador;
 
     private final DesenhoService desenhoService = new DesenhoService();
 
@@ -82,32 +64,18 @@ public class MainController {
 
     @FXML
     private void btnSalvarAction(ActionEvent event) {
-        String nome = txtNome.getText();
-        String protagonista = txtProtagonista.getText();
-        String criador = txtCriador.getText();
-        String anoLancamentoString = txtAnoLancamento.getText();
+        DesenhoDTO desenhodto = extrairDesenhoFormulario(
+                new DesenhoDTO(),
+                txtNome,
+                txtCriador,
+                txtAnoLancamento,
+                txtProtagonista);
 
-        if (!validarDesenho(nome, criador, anoLancamentoString, protagonista)) {
-            return;
-        }
-
-
-        try {
-            int anoLancamento = Integer.parseInt(txtAnoLancamento.getText().trim());
-
-            DesenhoDTO desenhodto = new DesenhoDTO();
-            desenhodto.setNome(nome);
-            desenhodto.setAnoLancamento(anoLancamento);
-            desenhodto.setCriador(criador);
-            desenhodto.setProtagonista(protagonista);
-
+        if (desenhodto != null) {
             desenhoService.salvar(desenhodto);
-
             carregarDesenhos();
-            showInfo("Desenho cadastrado!");
+            showInfo("Desenho cadastrado!\uD83E\uDD70");
             btnLimparAction(null);
-        } catch (NumberFormatException e) {
-            showError("Formato de ano invalido");
         }
     }
 
@@ -119,32 +87,21 @@ public class MainController {
 
     @FXML
     private void btnAtualizarAction() {
-        DesenhoDTO desenhodto = tblDesenho.getSelectionModel().getSelectedItem();
-        if (txtNome.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtAnoLancamento.getText().trim().isEmpty() || txtCriador.getText().trim().isEmpty() || txtProtagonista.getText().trim().isEmpty()) {
-            showError("Preencha todos os campos");
-            return;
-        }
+        DesenhoDTO desenhoSelecionado = tblDesenho.getSelectionModel().getSelectedItem();
 
-        if (desenhodto != null && showConfirmation("Tem certeza que quer alterar esses dados?")) {
-            try {
-                String nome = txtNome.getText();
-                String protagonista = txtProtagonista.getText();
-                String criador = txtCriador.getText();
-                String anoLancamentoString = txtAnoLancamento.getText();
+        if (desenhoSelecionado != null && showConfirmation("Tem certeza que quer alterar esses dados?")) {
+            DesenhoDTO desenhoAtualizado = extrairDesenhoFormulario(
+                    desenhoSelecionado,
+                    txtNome,
+                    txtCriador,
+                    txtAnoLancamento,
+                    txtProtagonista
+            );
 
-                if (!validarDesenho(nome, criador, anoLancamentoString, protagonista)) {
-                    return;
-                }
-                int anoLancamento = Integer.parseInt(anoLancamentoString.trim());
-                desenhodto.setNome(nome);
-                desenhodto.setProtagonista(protagonista);
-                desenhodto.setAnoLancamento(anoLancamento);
-                desenhodto.setCriador(criador);
-                desenhoService.atualizar(desenhodto);
-                carregarDesenhos();
+            if (desenhoAtualizado != null) {
+                desenhoService.atualizar(desenhoAtualizado);
+                carregarDesenhos(); // Recarrega a tabela atualizada
                 btnLimparAction(null);
-            } catch (NumberFormatException e) {
-                showError("Formato de ano invalido");
             }
         }
     }
@@ -168,28 +125,6 @@ public class MainController {
             txtAnoLancamento.setText(String.valueOf(desenhoDTO.getAnoLancamento()));
             txtProtagonista.setText(desenhoDTO.getProtagonista());
             txtCriador.setText(desenhoDTO.getCriador());
-        }
-    }
-
-    private DesenhoDTO extrairDesenhoFormulario(DesenhoDTO dto) {
-        String nome = txtNome.getText();
-        String protagonista = txtProtagonista.getText();
-        String criador = txtCriador.getText();
-        String anoLancamentoString = txtAnoLancamento.getText();
-
-        if (!validarDesenho(nome, criador, anoLancamentoString, protagonista)) {
-            return null;
-        }
-
-        try{
-            dto.setNome(nome);
-            dto.setProtagonista(protagonista);
-            dto.setCriador(criador);
-            dto.setAnoLancamento(Integer.parseInt(anoLancamentoString.trim()));
-            return dto;
-        } catch (Exception e) {
-            showError("Formato de ano invalido");
-            return null;
         }
     }
 }
