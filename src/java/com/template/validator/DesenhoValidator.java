@@ -22,7 +22,6 @@ public class DesenhoValidator {
         validadores.add(new NomeValidador(nome));
         validadores.add(new AnoLancamentoValidador(anoLancamento));
 
-        // Percorre a lista e valida cada item
         for (Validator<String> validador : validadores) {
             if (!validador.validar(validador.getValor())) {
                 showWarning(validador.getMensagemErro());
