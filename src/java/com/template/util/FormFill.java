@@ -1,14 +1,19 @@
 package com.template.util;
 
 import com.template.model.dto.DesenhoDTO;
+import com.template.validator.IDesenhoValidator;
 import javafx.scene.control.TextField;
 
 import static com.template.util.DialogUtil.showError;
-import static com.template.validator.DesenhoValidator.validarDesenho;
 
 public class FormFill {
+    private final IDesenhoValidator desenhoValidator;
 
-    public static DesenhoDTO extrairDesenhoFormulario(
+    public FormFill(IDesenhoValidator desenhoValidator) {
+        this.desenhoValidator = desenhoValidator;
+    }
+
+    public DesenhoDTO extrairDesenhoFormulario(
             DesenhoDTO dto,
             TextField txtNome,
             TextField txtCriador,
@@ -20,7 +25,7 @@ public class FormFill {
         String anoLancamentoString = txtAnoLancamento.getText();
         String protagonista = txtProtagonista.getText();
 
-        if (!validarDesenho(nome, criador, anoLancamentoString, protagonista)) {
+        if (!desenhoValidator.validarDesenho(nome, criador, anoLancamentoString, protagonista)) {
             return null;
         }
 

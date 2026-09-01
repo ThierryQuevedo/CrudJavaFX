@@ -6,12 +6,11 @@ import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import static com.template.util.DialogUtil.*;
 
-public class DesenhoValidator {
+public class DesenhoValidator implements IDesenhoValidator {
 
-    public static boolean validarDesenho(String nome, String criador, String anoLancamento, String protagonista) {
+    public  boolean validarDesenho(String nome, String criador, String anoLancamento, String protagonista) {
         List<Validator<String>> validadores = new ArrayList<>();
 
         validadores.add(new CampoObrigatorioValidador("Nome", nome));

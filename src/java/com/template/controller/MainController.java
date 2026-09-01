@@ -2,20 +2,37 @@ package com.template.controller;
 
 import com.template.model.dto.DesenhoDTO;
 import com.template.services.DesenhoService;
-import static com.template.services.UIservice.*;
+import com.template.util.FormFill;
+import com.template.validator.DesenhoValidator;
+import com.template.validator.IDesenhoValidator;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import static com.template.util.DialogUtil.*;
-import static com.template.validator.DesenhoValidator.*;
-import static com.template.util.FormFill.extrairDesenhoFormulario;
 
 import java.util.ArrayList;
 
+import static com.template.services.UIservice.*;
+import static com.template.util.DialogUtil.*;
+
 public class MainController {
+    private final IDesenhoValidator desenhoValidator;
+    private final FormFill formFill;
+    private final DesenhoService desenhoService = new DesenhoService();
+
+    // Construtor padrão obrigatório para o FXMLLoader do JavaFX
+    public MainController() {
+        this.desenhoValidator = new DesenhoValidator();
+        this.formFill = new FormFill(this.desenhoValidator);
+    }
+
+    public MainController(IDesenhoValidator desenhoValidator) {
+        this.desenhoValidator = desenhoValidator;
+        this.formFill = new FormFill(this.desenhoValidator);
+    }
+
     @FXML private Button btnDeletar;
     @FXML private Button btnAtualizar;
     @FXML private Button btnSalvar;
@@ -31,8 +48,6 @@ public class MainController {
     @FXML private TableColumn<DesenhoDTO, Integer> colAnoLancamento;
     @FXML private TableColumn<DesenhoDTO, String> colProtagonista;
     @FXML private TableColumn<DesenhoDTO, String> colCriador;
-
-    private final DesenhoService desenhoService = new DesenhoService();
 
     @FXML
     private void initialize() {
@@ -64,7 +79,8 @@ public class MainController {
 
     @FXML
     private void btnSalvarAction(ActionEvent event) {
-        DesenhoDTO desenhodto = extrairDesenhoFormulario(
+        // Chamada realizada via objeto 'formFill'
+        DesenhoDTO desenhodto = formFill.extrairDesenhoFormulario(
                 new DesenhoDTO(),
                 txtNome,
                 txtCriador,
@@ -90,7 +106,8 @@ public class MainController {
         DesenhoDTO desenhoSelecionado = tblDesenho.getSelectionModel().getSelectedItem();
 
         if (desenhoSelecionado != null && showConfirmation("Tem certeza que quer alterar esses dados?")) {
-            DesenhoDTO desenhoAtualizado = extrairDesenhoFormulario(
+
+            DesenhoDTO desenhoAtualizado = formFill.extrairDesenhoFormulario(
                     desenhoSelecionado,
                     txtNome,
                     txtCriador,
@@ -100,7 +117,7 @@ public class MainController {
 
             if (desenhoAtualizado != null) {
                 desenhoService.atualizar(desenhoAtualizado);
-                carregarDesenhos(); // Recarrega a tabela atualizada
+                carregarDesenhos();
                 btnLimparAction(null);
             }
         }
