@@ -14,7 +14,7 @@ public class FormFill {
     }
 
     public DesenhoDTO extrairDesenhoFormulario(
-            DesenhoDTO dto,
+            DesenhoDTO desenhoDTO,
             TextField txtNome,
             TextField txtCriador,
             TextField txtAnoLancamento,
@@ -30,11 +30,11 @@ public class FormFill {
         }
 
         try {
-            dto.setNome(nome);
-            dto.setProtagonista(protagonista);
-            dto.setCriador(criador);
-            dto.setAnoLancamento(Integer.parseInt(anoLancamentoString.trim()));
-            return dto;
+            desenhoDTO.setNome(nome);
+            desenhoDTO.setProtagonista(protagonista);
+            desenhoDTO.setCriador(criador);
+            desenhoDTO.setAnoLancamento(Integer.parseInt(anoLancamentoString.trim()));
+            return desenhoDTO;
         } catch (Exception e) {
             showError("Formato de ano invalido");
             return null;

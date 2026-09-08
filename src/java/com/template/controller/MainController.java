@@ -22,7 +22,6 @@ public class MainController {
     private final FormFill formFill;
     private final DesenhoService desenhoService = new DesenhoService();
 
-    // Construtor padrão obrigatório para o FXMLLoader do JavaFX
     public MainController() {
         this.desenhoValidator = new DesenhoValidator();
         this.formFill = new FormFill(this.desenhoValidator);
@@ -79,7 +78,6 @@ public class MainController {
 
     @FXML
     private void btnSalvarAction(ActionEvent event) {
-        // Chamada realizada via objeto 'formFill'
         DesenhoDTO desenhodto = formFill.extrairDesenhoFormulario(
                 new DesenhoDTO(),
                 txtNome,
